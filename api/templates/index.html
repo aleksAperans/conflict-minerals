@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayari Supply Chain Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius: 0.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f9fafb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 1rem;
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+            overflow-x: visible;
+        }
+        
+        .sidebar-content {
+            padding-bottom: 3rem;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--light-gray);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--gray);
+            border-radius: 3px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        
+        .card:last-child {
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .card-header:hover {
+            background: var(--light-gray);
+        }
+
+        .card-header h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--gray);
+        }
+
+        .collapse-icon {
+            transition: transform 0.3s;
+            color: var(--gray);
+        }
+
+        .card.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .card-body {
+            padding: 1.25rem;
+            overflow: visible;
+            transition: all 0.3s ease-out;
+        }
+
+        .card.collapsed .card-body {
+            max-height: 0 !important;
+            padding: 0 1.25rem;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Ensure dropdowns appear above other elements */
+        select {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Fix for dropdown option lists */
+        select option {
+            background: white;
+            color: var(--dark);
+            padding: 0.5rem;
+        }
+
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Tag Input */
+        .tag-input-container {
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 42px;
+            cursor: text;
+            transition: all 0.2s;
+        }
+
+        .tag-input-container:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .tag-remove:hover {
+            opacity: 1;
+        }
+
+        .tag-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 120px;
+            font-size: 0.875rem;
+            padding: 0.125rem;
+        }
+
+        /* Preset Buttons */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .preset-btn {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            background: white;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .preset-btn:hover {
+            background: var(--light-gray);
+            border-color: var(--primary);
+        }
+
+        .preset-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-gray);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            margin: 1.5rem 0 2rem 0;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .log-modal .modal-content {
+            max-width: 1000px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .confirmation-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .confirmation-section h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .confirmation-subsection {
+            margin-bottom: 0.75rem;
+            padding-left: 1rem;
+        }
+
+        .confirmation-value {
+            background: var(--light-gray);
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .confirmation-value:empty::after {
+            content: 'None selected';
+            color: var(--gray);
+            font-style: italic;
+        }
+
+        .log-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .log-content {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.875rem;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .log-entry {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-timestamp {
+            color: #569cd6;
+            font-weight: bold;
+        }
+
+        .log-method {
+            color: #4ec9b0;
+        }
+
+        .log-status-success {
+            color: #b5cea8;
+        }
+
+        .log-status-error {
+            color: #f44747;
+        }
+
+        /* Progress Section */
+        .progress-container {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-messages {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--light-gray);
+            border-radius: 0.375rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.875rem;
+        }
+
+        .progress-message {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--gray);
+        }
+
+        .progress-message:last-child {
+            border-bottom: none;
+        }
+
+        /* Results */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-top: 0.5rem;
+        }
+
+        .results-table {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--light-gray);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray);
+        }
+
+        td {
+            padding: 0.875rem 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+        }
+
+        tr:hover {
+            background: var(--light-gray);
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray);
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--dark);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--light-gray);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            gap: 1rem;
+        }
+
+        /* Content Area */
+        .content {
+            min-height: calc(100vh - 8rem);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .preset-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">S</div>
+                <h1>Sayari Supply Chain Analysis</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="showHelp()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09,9a3,3 0 0,1 5.83,1c0,2 -3,3 -3,3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    Help
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="sidebar-content">
+            <!-- API Status -->
+            <div class="card" id="apiCard">
+                <div class="card-header" onclick="toggleCard('apiCard')">
+                    <h3>
+                        <svg class="card-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        API Status
+                    </h3>
+                    <svg class="collapse-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polyline points="6,9 12,15 18,9"></polyline>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div style="margin-bottom: 1rem;">
+                        <div style="margin-bottom: 0.5rem;">
+                            <strong>Credentials:</strong> <span style="color: var(--success);">✓ Loaded from environment</span>
+                        </div>
+                        <div style="margin-bottom: 0.5rem;">
+                            <strong>Configuration:</strong> <span style="color: var(--success);">✓ Ready for analysis</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="testConnection()">Test Connection</button>
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="openLogModal()">View Logs</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade Search Filters -->
+            <div class="card" id="tradeCard">
+                <div class="card-header" onclick="toggleCard('tradeCard')">
+                    <h3>
+                        <svg class="card-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        Trade Search Filters
+                    </h3>
+                    <svg class="collapse-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polyline points="6,9 12,15 18,9"></polyline>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <!-- Suppliers -->
+                    <div class="form-group">
+                        <label>Supplier Names</label>
+                        <div class="tag-input-container" id="supplierTags" onclick="focusTagInput('supplier')">
+                            <input type="text" class="tag-input" id="supplierInput" 
+                                   placeholder="Type supplier name and press Enter"
+                                   onkeydown="handleTagInput(event, 'supplier')">
+                        </div>
+                        <div class="helper-text">Press Enter to add each supplier</div>
+                    </div>
+
+                    <!-- HS Codes -->
+                    <div class="form-group">
+                        <label>Product HS Codes</label>
+                        <div class="preset-grid" id="hsPresets"></div>
+                        <div class="tag-input-container" id="hsTags" onclick="focusTagInput('hs')">
+                            <input type="text" class="tag-input" id="hsInput" 
+                                   placeholder="Type 4-digit HS code"
+                                   onkeydown="handleTagInput(event, 'hs')">
+                        </div>
+                        <div class="helper-text">4-digit codes only</div>
+                    </div>
+
+                    <!-- Countries -->
+                    <div class="form-group">
+                        <label>Shipment Countries (Optional)</label>
+                        <div class="tag-input-container" id="tradeCountriesTags" onclick="focusTagInput('tradeCountries')">
+                            <input type="text" class="tag-input" id="tradeCountriesInput" 
+                                   placeholder="Type country names and press Enter"
+                                   onkeydown="handleCountryTagInput(event, 'tradeCountries')"
+                                   list="countrySuggestions">
+                        </div>
+                        <div class="helper-text">Press Enter to add each country (e.g., USA, China, Germany)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supply Chain Filters -->
+            <div class="card" id="supplyCard">
+                <div class="card-header" onclick="toggleCard('supplyCard')">
+                    <h3>
+                        <svg class="card-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                        </svg>
+                        Supply Chain Filters
+                    </h3>
+                    <svg class="collapse-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polyline points="6,9 12,15 18,9"></polyline>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <!-- Components -->
+                    <div class="form-group">
+                        <label>Component HS Codes</label>
+                        <div class="preset-grid" id="componentPresets"></div>
+                        <div class="tag-input-container" id="componentTags" onclick="focusTagInput('component')">
+                            <input type="text" class="tag-input" id="componentInput" 
+                                   placeholder="Type 4-digit component code"
+                                   onkeydown="handleTagInput(event, 'component')">
+                        </div>
+                    </div>
+
+                    <!-- Product Filter -->
+                    <div class="form-group">
+                        <label>Product Filter</label>
+                        <div class="tag-input-container" id="productTags" onclick="focusTagInput('product')">
+                            <input type="text" class="tag-input" id="productInput" 
+                                   placeholder="Enter product names or keywords"
+                                   onkeydown="handleTagInput(event, 'product')">
+                        </div>
+                        <div class="helper-text">Filter supply chain by specific products</div>
+                    </div>
+
+                    <!-- General Country Filter -->
+                    <div class="form-group">
+                        <label>Country Filter</label>
+                        <div class="tag-input-container" id="generalCountriesTags" onclick="focusTagInput('generalCountries')">
+                            <input type="text" class="tag-input" id="generalCountriesInput" 
+                                   placeholder="Type country names and press Enter"
+                                   onkeydown="handleCountryTagInput(event, 'generalCountries')"
+                                   list="countrySuggestions">
+                        </div>
+                        <div class="helper-text">Filter supply chain by general country presence</div>
+                    </div>
+
+                    <!-- Tier Countries -->
+                    <div class="form-group">
+                        <label>Tier 1 Countries</label>
+                        <div class="tag-input-container" id="tier1CountriesTags" onclick="focusTagInput('tier1Countries')">
+                            <input type="text" class="tag-input" id="tier1CountriesInput" 
+                                   placeholder="Type country names and press Enter"
+                                   onkeydown="handleCountryTagInput(event, 'tier1Countries')"
+                                   list="countrySuggestions">
+                        </div>
+                        <div class="helper-text">Select countries for tier 1 suppliers</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tier 2 Countries</label>
+                        <div class="tag-input-container" id="tier2CountriesTags" onclick="focusTagInput('tier2Countries')">
+                            <input type="text" class="tag-input" id="tier2CountriesInput" 
+                                   placeholder="Type country names and press Enter"
+                                   onkeydown="handleCountryTagInput(event, 'tier2Countries')"
+                                   list="countrySuggestions">
+                        </div>
+                        <div class="helper-text">Select countries for tier 2 suppliers</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tier 3 Countries</label>
+                        <div class="tag-input-container" id="tier3CountriesTags" onclick="focusTagInput('tier3Countries')">
+                            <input type="text" class="tag-input" id="tier3CountriesInput" 
+                                   placeholder="Type country names and press Enter"
+                                   onkeydown="handleCountryTagInput(event, 'tier3Countries')"
+                                   list="countrySuggestions">
+                        </div>
+                        <div class="helper-text">Select countries for tier 3 suppliers</div>
+                    </div>
+
+                    <!-- Risk Factors -->
+                    <div class="form-group">
+                        <label>Risk Factors</label>
+                        <div class="tag-input-container" id="riskTags" onclick="focusTagInput('risk')">
+                            <input type="text" class="tag-input" id="riskInput" 
+                                   placeholder="Type risk factor"
+                                   onkeydown="handleTagInput(event, 'risk')"
+                                   list="riskSuggestions">
+                        </div>
+                        <datalist id="riskSuggestions">
+                            <!-- Populated dynamically -->
+                        </datalist>
+                        <datalist id="countrySuggestions">
+                            <!-- Common countries for quick selection -->
+                            <option value="USA">
+                            <option value="China">
+                            <option value="Germany">
+                            <option value="Japan">
+                            <option value="South Korea">
+                            <option value="Taiwan">
+                            <option value="Singapore">
+                            <option value="United Kingdom">
+                            <option value="France">
+                            <option value="Italy">
+                            <option value="Canada">
+                            <option value="Mexico">
+                            <option value="Brazil">
+                            <option value="India">
+                            <option value="Thailand">
+                            <option value="Vietnam">
+                            <option value="Malaysia">
+                            <option value="Philippines">
+                            <option value="Indonesia">
+                            <option value="Australia">
+                            <option value="Netherlands">
+                            <option value="Belgium">
+                            <option value="Switzerland">
+                            <option value="Austria">
+                            <option value="Sweden">
+                            <option value="Denmark">
+                            <option value="Norway">
+                            <option value="Finland">
+                            <option value="Poland">
+                            <option value="Czech Republic">
+                            <option value="Hungary">
+                            <option value="Turkey">
+                            <option value="Israel">
+                            <option value="South Africa">
+                            <option value="Egypt">
+                            <option value="Morocco">
+                            <option value="Nigeria">
+                            <option value="Kenya">
+                            <option value="Ghana">
+                            <option value="UAE">
+                            <option value="Saudi Arabia">
+                            <option value="Qatar">
+                            <option value="Kuwait">
+                        </datalist>
+                        <div class="helper-text">Include suppliers with these risk factors</div>
+                    </div>
+
+                    <!-- Analysis Parameters -->
+                    <div class="form-group">
+                        <label>Analysis Depth</label>
+                        <select id="maxDepth">
+                            <option value="1">1 Level (Direct suppliers)</option>
+                            <option value="2">2 Levels</option>
+                            <option value="3">3 Levels</option>
+                            <option value="4" selected>4 Levels (Default)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 2rem;">
+                        <label>Date Range</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                            <input type="date" id="minDate">
+                            <input type="date" id="maxDate" placeholder="End (optional)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="startAnalysis()" id="startBtn">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polygon points="5,3 19,12 5,21"></polygon>
+                    </svg>
+                    Start Analysis
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polyline points="1,4 1,10 7,10"></polyline>
+                        <path d="m1,10 a6,6 0 0,1 10.7,-6.4"></path>
+                        <polyline points="23,20 23,14 17,14"></polyline>
+                        <path d="m23,14 a6,6 0 0,1 -10.7,6.4"></path>
+                    </svg>
+                    Reset
+                </button>
+            </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('progress')">Progress</button>
+                <button class="tab" onclick="switchTab('results')">Results</button>
+                <button class="tab" onclick="switchTab('export')">Export</button>
+            </div>
+
+            <!-- Progress Tab -->
+            <div id="progressTab" class="tab-content active">
+                <div id="initialState">
+                    <div class="alert alert-info">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="m12,6v6l4,2"></path>
+                        </svg>
+                        <div>
+                            <strong>Ready to start</strong><br>
+                            Configure your filters and click "Start Analysis" to begin processing.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="progressState" style="display: none;">
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <h3>Analysis Progress</h3>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span id="progressPercent">0%</span>
+                                <button class="btn btn-secondary btn-sm" onclick="cancelAnalysis()" id="cancelBtn">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressBar" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-messages" id="progressMessages"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Tab -->
+            <div id="resultsTab" class="tab-content">
+                <div id="resultsContent">
+                    <div class="alert alert-info">
+                        No results yet. Run an analysis to see results here.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Tab -->
+            <div id="exportTab" class="tab-content">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 style="margin-bottom: 1rem;">Export Options</h3>
+                        <div class="form-group">
+                            <label>Export Format</label>
+                            <select id="exportFormat">
+                                <option value="csv">CSV (Comma Separated)</option>
+                                <option value="json">JSON</option>
+                                <option value="excel">Excel (XLSX)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-success" onclick="exportResults()" id="exportBtn" disabled>
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M21,15v4a2,2 0 0,1 -2,2H5a2,2 0 0,1 -2,-2v-4"></path>
+                                <polyline points="7,10 12,15 17,10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Confirmation Modal -->
+    <div id="confirmationModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Analysis Configuration</h2>
+                <span class="modal-close" onclick="closeConfirmationModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-section">
+                    <h3>Suppliers</h3>
+                    <div id="confirmSuppliers" class="confirmation-value"></div>
+                </div>
+                
+                <div class="confirmation-section">
+                    <h3>Trade Search Filters</h3>
+                    <div class="confirmation-subsection">
+                        <strong>HS Codes:</strong>
+                        <div id="confirmHsCodes" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Shipment Countries:</strong>
+                        <div id="confirmTradeCountries" class="confirmation-value"></div>
+                    </div>
+                </div>
+                
+                <div class="confirmation-section">
+                    <h3>Supply Chain Filters</h3>
+                    <div class="confirmation-subsection">
+                        <strong>Component HS Codes:</strong>
+                        <div id="confirmComponents" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Product Filter:</strong>
+                        <div id="confirmProducts" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>General Country Filter:</strong>
+                        <div id="confirmGeneralCountries" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Tier 1 Countries:</strong>
+                        <div id="confirmTier1Countries" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Tier 2 Countries:</strong>
+                        <div id="confirmTier2Countries" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Tier 3 Countries:</strong>
+                        <div id="confirmTier3Countries" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Risk Factors:</strong>
+                        <div id="confirmRisks" class="confirmation-value"></div>
+                    </div>
+                    <div class="confirmation-subsection">
+                        <strong>Max Depth:</strong>
+                        <div id="confirmMaxDepth" class="confirmation-value"></div>
+                    </div>
+                </div>
+                
+                <div class="confirmation-section">
+                    <h3>Date Range</h3>
+                    <div id="confirmDates" class="confirmation-value"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeConfirmationModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="proceedWithAnalysis()">Proceed with Analysis</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request/Response Log Modal -->
+    <div id="logModal" class="modal" style="display: none;">
+        <div class="modal-content log-modal">
+            <div class="modal-header">
+                <h2>Request/Response Log</h2>
+                <span class="modal-close" onclick="closeLogModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="log-controls">
+                    <button class="btn btn-secondary btn-sm" onclick="clearLogs()">Clear Logs</button>
+                    <button class="btn btn-secondary btn-sm" onclick="refreshLogs()">Refresh</button>
+                </div>
+                <div id="logContent" class="log-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration from backend
+        const config = {{ config | tojson | safe }};
+        let currentAnalysisId = null;
+        let progressInterval = null;
+        let tagData = {
+            supplier: [],
+            hs: [],
+            component: [],
+            product: [],
+            risk: [],
+            tradeCountries: [],
+            generalCountries: [],
+            tier1Countries: [],
+            tier2Countries: [],
+            tier3Countries: []
+        };
+
+        // Initialize the UI
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePresets();
+            initializeCountries();
+            initializeRiskSuggestions();
+            setDefaultValues();
+        });
+
+        // Initialize preset buttons
+        function initializePresets() {
+            // Supplier presets
+            const supplierPresets = document.getElementById('supplierPresets');
+            const supplierCategories = Object.entries(config.presets.suppliers || {});
+            if (supplierCategories.length > 0) {
+                supplierPresets.style.display = 'grid';
+                for (const [category, suppliers] of supplierCategories) {
+                    const btn = document.createElement('button');
+                    btn.className = 'preset-btn';
+                    btn.textContent = category;
+                    btn.onclick = () => addSupplierPreset(suppliers);
+                    supplierPresets.appendChild(btn);
+                }
+            }
+
+            // HS code presets
+            const hsPresets = document.getElementById('hsPresets');
+            const hsCategories = Object.entries(config.presets.hs_codes || {});
+            if (hsCategories.length > 0) {
+                hsPresets.style.display = 'grid';
+                for (const [category, data] of hsCategories) {
+                    const btn = document.createElement('button');
+                    btn.className = 'preset-btn';
+                    btn.textContent = data.description;
+                    btn.title = data.description;
+                    btn.onclick = () => addHSPreset(data.codes);
+                    hsPresets.appendChild(btn);
+                }
+            }
+
+            // Component presets
+            const componentPresets = document.getElementById('componentPresets');
+            const componentCategories = Object.entries(config.presets.components || {});
+            if (componentCategories.length > 0) {
+                componentPresets.style.display = 'grid';
+                for (const [category, data] of componentCategories) {
+                    const btn = document.createElement('button');
+                    btn.className = 'preset-btn';
+                    btn.textContent = data.description;
+                    btn.title = data.description;
+                    btn.onclick = () => addComponentPreset(data.codes);
+                    componentPresets.appendChild(btn);
+                }
+            }
+        }
+
+        // Store original countries for filtering
+        let allCountries = [];
+
+        // Initialize country dropdowns (now replaced with tag inputs - keeping for backward compatibility)
+        function initializeCountries() {
+            allCountries = config.presets.countries || [];
+            // Country selects replaced with tag inputs - no population needed
+        }
+
+        // Legacy functions - replaced by tag-based country inputs
+        function populateCountrySelects(filterText = '') {
+            // This function is no longer used - countries are now handled via tags
+        }
+
+        function filterCountries(type) {
+            // This function is no longer used - countries are now handled via tags
+        }
+
+        // Initialize risk factor suggestions
+        function initializeRiskSuggestions() {
+            const datalist = document.getElementById('riskSuggestions');
+            const riskFactors = config.presets.risk_factors || [];
+            riskFactors.forEach(risk => {
+                const option = document.createElement('option');
+                option.value = risk;
+                datalist.appendChild(option);
+            });
+        }
+
+        // Set default values
+        function setDefaultValues() {
+            document.getElementById('minDate').value = config.defaults.min_date || '2023-01-01';
+            document.getElementById('maxDepth').value = config.defaults.max_depth || 4;
+        }
+
+        // Card collapse toggle
+        function toggleCard(cardId) {
+            const card = document.getElementById(cardId);
+            card.classList.toggle('collapsed');
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // Tag input handling
+        function focusTagInput(type) {
+            document.getElementById(type + 'Input').focus();
+        }
+
+        function handleTagInput(event, type) {
+            if (event.key === 'Enter' || event.key === ',') {
+                event.preventDefault();
+                const input = event.target;
+                const value = input.value.trim();
+                
+                if (value && !tagData[type].includes(value)) {
+                    addTag(type, value);
+                    input.value = '';
+                }
+            } else if (event.key === 'Backspace' && event.target.value === '') {
+                // Remove last tag if backspace on empty input
+                if (tagData[type].length > 0) {
+                    removeTag(type, tagData[type].length - 1);
+                }
+            }
+        }
+
+        function handleCountryTagInput(event, type) {
+            if (event.key === 'Enter' || event.key === ',') {
+                event.preventDefault();
+                const input = event.target;
+                const value = input.value.trim();
+                
+                // Normalize common country name variations
+                const normalizedValue = normalizeCountryName(value);
+                
+                if (normalizedValue && !tagData[type].includes(normalizedValue)) {
+                    addTag(type, normalizedValue);
+                    input.value = '';
+                }
+            } else if (event.key === 'Backspace' && event.target.value === '') {
+                // Remove last tag if backspace on empty input
+                if (tagData[type].length > 0) {
+                    removeTag(type, tagData[type].length - 1);
+                }
+            }
+        }
+
+        function normalizeCountryName(countryName) {
+            if (!countryName) return '';
+            
+            // Common country name mappings
+            const countryMap = {
+                'us': 'USA',
+                'usa': 'USA',
+                'united states': 'USA',
+                'united states of america': 'USA',
+                'china': 'China',
+                'prc': 'China',
+                "people's republic of china": 'China',
+                'germany': 'Germany',
+                'deutschland': 'Germany',
+                'japan': 'Japan',
+                'south korea': 'South Korea',
+                'korea': 'South Korea',
+                'republic of korea': 'South Korea',
+                'taiwan': 'Taiwan',
+                'roc': 'Taiwan',
+                'republic of china': 'Taiwan',
+                'singapore': 'Singapore',
+                'uk': 'United Kingdom',
+                'united kingdom': 'United Kingdom',
+                'great britain': 'United Kingdom',
+                'britain': 'United Kingdom',
+                'france': 'France',
+                'italy': 'Italy',
+                'canada': 'Canada',
+                'mexico': 'Mexico',
+                'brazil': 'Brazil',
+                'india': 'India',
+                'thailand': 'Thailand',
+                'vietnam': 'Vietnam',
+                'malaysia': 'Malaysia',
+                'philippines': 'Philippines',
+                'indonesia': 'Indonesia',
+                'australia': 'Australia',
+                'netherlands': 'Netherlands',
+                'holland': 'Netherlands',
+                'belgium': 'Belgium',
+                'switzerland': 'Switzerland',
+                'austria': 'Austria',
+                'sweden': 'Sweden',
+                'denmark': 'Denmark',
+                'norway': 'Norway',
+                'finland': 'Finland',
+                'poland': 'Poland',
+                'czech republic': 'Czech Republic',
+                'czechia': 'Czech Republic',
+                'hungary': 'Hungary',
+                'turkey': 'Turkey',
+                'israel': 'Israel',
+                'south africa': 'South Africa',
+                'egypt': 'Egypt',
+                'morocco': 'Morocco',
+                'nigeria': 'Nigeria',
+                'kenya': 'Kenya',
+                'ghana': 'Ghana',
+                'uae': 'UAE',
+                'united arab emirates': 'UAE',
+                'saudi arabia': 'Saudi Arabia',
+                'qatar': 'Qatar',
+                'kuwait': 'Kuwait'
+            };
+
+            const normalized = countryMap[countryName.toLowerCase()];
+            return normalized || countryName.charAt(0).toUpperCase() + countryName.slice(1).toLowerCase();
+        }
+
+        function addTag(type, value) {
+            tagData[type].push(value);
+            renderTags(type);
+        }
+
+        function removeTag(type, index) {
+            tagData[type].splice(index, 1);
+            renderTags(type);
+        }
+
+        function renderTags(type) {
+            const container = document.getElementById(type + 'Tags');
+            const input = document.getElementById(type + 'Input');
+            
+            // Clear existing tags (keep input)
+            container.querySelectorAll('.tag').forEach(tag => tag.remove());
+            
+            // Add tags before input
+            tagData[type].forEach((value, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.innerHTML = `
+                    ${value}
+                    <span class="tag-remove" onclick="removeTag('${type}', ${index})">×</span>
+                `;
+                container.insertBefore(tag, input);
+            });
+        }
+
+        // Preset handling
+        function addSupplierPreset(suppliers) {
+            suppliers.forEach(supplier => {
+                if (!tagData.supplier.includes(supplier)) {
+                    addTag('supplier', supplier);
+                }
+            });
+        }
+
+        function addHSPreset(codes) {
+            codes.forEach(code => {
+                if (!tagData.hs.includes(code)) {
+                    addTag('hs', code);
+                }
+            });
+        }
+
+        function addComponentPreset(codes) {
+            codes.forEach(code => {
+                if (!tagData.component.includes(code)) {
+                    addTag('component', code);
+                }
+            });
+        }
+
+        // API functions
+        async function testConnection() {
+            try {
+                const response = await fetch('/api/test_connection', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showAlert('✅ ' + data.message, 'success');
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Connection test failed: ' + error.message, 'error');
+            }
+        }
+
+        async function startAnalysis() {
+            // Validate inputs
+            if (tagData.supplier.length === 0) {
+                showAlert('Please add at least one supplier', 'error');
+                return;
+            }
+
+            // Show confirmation modal
+            openConfirmationModal();
+        }
+
+        async function executeAnalysis() {
+            // This function contains the actual analysis logic
+
+            // Prepare request data using tag data
+            const requestData = {
+                suppliers: tagData.supplier,
+                trade_search_filters: {
+                    hs_codes: tagData.hs,
+                    shipment_countries: tagData.tradeCountries
+                },
+                supply_chain_filters: {
+                    component_codes: tagData.component,
+                    product_filter: tagData.product,
+                    country_filter: tagData.generalCountries,
+                    tier_countries: {
+                        tier1: tagData.tier1Countries,
+                        tier2: tagData.tier2Countries,
+                        tier3: tagData.tier3Countries
+                    },
+                    risk_include: tagData.risk,
+                    risk_exclude: [],
+                    max_depth: parseInt(document.getElementById('maxDepth').value),
+                    limit: null
+                },
+                min_date: document.getElementById('minDate').value,
+                max_date: document.getElementById('maxDate').value
+            };
+
+            // Start analysis
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('initialState').style.display = 'none';
+            document.getElementById('progressState').style.display = 'block';
+            document.getElementById('progressMessages').innerHTML = '';
+            document.getElementById('cancelBtn').disabled = false;
+
+            try {
+                const response = await fetch('/api/start_analysis', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                currentAnalysisId = data.analysis_id;
+                startProgressPolling();
+
+            } catch (error) {
+                showAlert('Failed to start analysis: ' + error.message, 'error');
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        function startProgressPolling() {
+            progressInterval = setInterval(async () => {
+                if (!currentAnalysisId) return;
+
+                try {
+                    const response = await fetch(`/api/progress/${currentAnalysisId}`);
+                    const data = await response.json();
+
+                    // Update progress messages
+                    if (data.messages && data.messages.length > 0) {
+                        const messagesDiv = document.getElementById('progressMessages');
+                        data.messages.forEach(msg => {
+                            const messageEl = document.createElement('div');
+                            messageEl.className = 'progress-message';
+                            messageEl.textContent = `[${new Date(msg.timestamp).toLocaleTimeString()}] ${msg.message}`;
+                            messagesDiv.appendChild(messageEl);
+                            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+                            if (msg.progress !== undefined) {
+                                updateProgressBar(msg.progress);
+                            }
+                        });
+                    }
+
+                    if (data.status === 'completed') {
+                        clearInterval(progressInterval);
+                        document.getElementById('startBtn').disabled = false;
+                        updateProgressBar(100);
+                        loadResults();
+                        document.getElementById('exportBtn').disabled = false;
+                    } else if (data.status === 'error') {
+                        clearInterval(progressInterval);
+                        document.getElementById('startBtn').disabled = false;
+                        showAlert('Analysis failed. Check the progress messages for details.', 'error');
+                    } else if (data.status === 'cancelled') {
+                        clearInterval(progressInterval);
+                        document.getElementById('startBtn').disabled = false;
+                        document.getElementById('progressState').style.display = 'none';
+                        document.getElementById('initialState').style.display = 'block';
+                        currentAnalysisId = null;
+                        showAlert('Analysis was cancelled', 'info');
+                    }
+
+                } catch (error) {
+                    console.error('Progress polling error:', error);
+                }
+            }, 1000);
+        }
+
+        function updateProgressBar(percent) {
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = percent + '%';
+        }
+
+        async function cancelAnalysis() {
+            if (!currentAnalysisId) return;
+
+            // Show confirmation dialog
+            if (!confirm('Are you sure you want to cancel the analysis? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                document.getElementById('cancelBtn').disabled = true;
+                
+                // Send cancel request to backend
+                const response = await fetch(`/api/cancel_analysis/${currentAnalysisId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // Stop progress polling
+                    if (progressInterval) {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                    }
+                    
+                    // Reset UI state
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('progressState').style.display = 'none';
+                    document.getElementById('initialState').style.display = 'block';
+                    
+                    // Clear current analysis
+                    currentAnalysisId = null;
+                    
+                    showAlert('Analysis cancelled successfully', 'info');
+                } else {
+                    showAlert('Failed to cancel analysis: ' + data.message, 'error');
+                    document.getElementById('cancelBtn').disabled = false;
+                }
+            } catch (error) {
+                showAlert('Error cancelling analysis: ' + error.message, 'error');
+                document.getElementById('cancelBtn').disabled = false;
+            }
+        }
+
+        async function loadResults() {
+            if (!currentAnalysisId) return;
+
+            try {
+                const response = await fetch(`/api/results/${currentAnalysisId}`);
+                const data = await response.json();
+
+                if (data.status === 'completed') {
+                    displayResults(data);
+                }
+            } catch (error) {
+                showAlert('Failed to load results: ' + error.message, 'error');
+            }
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('resultsContent');
+            
+            let html = `
+                <div class="results-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Entities</div>
+                        <div class="stat-value">${data.summary.total_entities}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">With Supply Chain</div>
+                        <div class="stat-value">${data.summary.with_supply_chain}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tier 2 Suppliers</div>
+                        <div class="stat-value">${data.summary.total_tier2}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tier 3 Suppliers</div>
+                        <div class="stat-value">${data.summary.total_tier3}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tier 4 Suppliers</div>
+                        <div class="stat-value">${data.summary.total_tier4}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tier 5 Suppliers</div>
+                        <div class="stat-value">${data.summary.total_tier5}</div>
+                    </div>
+                </div>
+                
+                <div class="results-grid" style="margin-top: 20px;">
+                    <h3 style="grid-column: 1 / -1; margin: 0 0 15px 0; color: #333; font-size: 18px;">Trade Search Metrics</h3>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Trade Entities</div>
+                        <div class="stat-value">${data.summary.trade_search_summary.total_entities_found}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Suppliers Searched</div>
+                        <div class="stat-value">${data.summary.trade_search_summary.unique_suppliers_searched}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Entities/Supplier</div>
+                        <div class="stat-value">${data.summary.trade_search_summary.avg_entities_per_supplier}</div>
+                    </div>
+                </div>
+                
+                <div class="supplier-breakdown" style="margin-top: 20px;">
+                    <h4 style="color: #333; margin-bottom: 10px;">Entities Found Per Supplier:</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        ${Object.entries(data.summary.trade_search_summary.suppliers_breakdown)
+                            .map(([supplier, count]) => 
+                                `<div style="background: #f8f9fa; padding: 8px 12px; border-radius: 4px; border-left: 3px solid #007bff;">
+                                    <strong>${supplier}</strong>: ${count} entities
+                                </div>`
+                            ).join('')}
+                    </div>
+                </div>
+
+                <div class="results-table">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Entity</th>
+                                    <th>Has Chain</th>
+                                    <th>T2</th>
+                                    <th>T3</th>
+                                    <th>T4</th>
+                                    <th>T5</th>
+                                    <th>Components</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            data.results.forEach(result => {
+                html += `
+                    <tr>
+                        <td>${result.supplier_name}</td>
+                        <td>${result.entity_label}</td>
+                        <td>${result.has_supply_chain ? '✓' : '✗'}</td>
+                        <td>${result.tier2_count}</td>
+                        <td>${result.tier3_count}</td>
+                        <td>${result.tier4_count}</td>
+                        <td>${result.tier5_count}</td>
+                        <td>${result.components_found ? '✓' : '-'}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table></div></div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function exportResults() {
+            if (!currentAnalysisId) return;
+            const format = document.getElementById('exportFormat').value;
+            window.location.href = `/api/download/${currentAnalysisId}?format=${format}`;
+        }
+
+        function resetFilters() {
+            // Clear all tags
+            tagData = { 
+                supplier: [], hs: [], component: [], product: [], risk: [],
+                tradeCountries: [], generalCountries: [], tier1Countries: [], tier2Countries: [], tier3Countries: []
+            };
+            ['supplier', 'hs', 'component', 'product', 'risk', 'tradeCountries', 'generalCountries', 'tier1Countries', 'tier2Countries', 'tier3Countries'].forEach(type => renderTags(type));
+            
+            // Country selects have been replaced with tag inputs - no need to clear them
+            
+            // Reset dates and depth
+            setDefaultValues();
+            
+            showAlert('Filters reset to defaults', 'info');
+        }
+
+        function showAlert(message, type) {
+            // Create a temporary alert
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const container = document.querySelector('.content');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        function showHelp() {
+            alert('Sayari Supply Chain Analysis\n\n' +
+                  '1. API credentials are loaded from environment\n' +
+                  '2. Add supplier names using the tag input\n' +
+                  '3. Configure filters for trade search and supply chain\n' +
+                  '4. Click Start Analysis to confirm and begin\n' +
+                  '5. View results and export to CSV/JSON');
+        }
+
+        // Modal and confirmation functions
+        function openConfirmationModal() {
+            // Populate confirmation data
+            populateConfirmationModal();
+            
+            // Show the modal
+            document.getElementById('confirmationModal').style.display = 'flex';
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmationModal').style.display = 'none';
+        }
+
+        function populateConfirmationModal() {
+            // Populate suppliers
+            document.getElementById('confirmSuppliers').textContent = 
+                tagData.supplier.length > 0 ? tagData.supplier.join(', ') : '';
+
+            // Populate trade filters
+            document.getElementById('confirmHsCodes').textContent = 
+                tagData.hs.length > 0 ? tagData.hs.join(', ') : '';
+            document.getElementById('confirmTradeCountries').textContent = 
+                tagData.tradeCountries.length > 0 ? tagData.tradeCountries.join(', ') : '';
+
+            // Populate supply chain filters
+            document.getElementById('confirmComponents').textContent = 
+                tagData.component.length > 0 ? tagData.component.join(', ') : '';
+            document.getElementById('confirmProducts').textContent = 
+                tagData.product.length > 0 ? tagData.product.join(', ') : '';
+            document.getElementById('confirmGeneralCountries').textContent = 
+                tagData.generalCountries.length > 0 ? tagData.generalCountries.join(', ') : '';
+            document.getElementById('confirmTier1Countries').textContent = 
+                tagData.tier1Countries.length > 0 ? tagData.tier1Countries.join(', ') : '';
+            document.getElementById('confirmTier2Countries').textContent = 
+                tagData.tier2Countries.length > 0 ? tagData.tier2Countries.join(', ') : '';
+            document.getElementById('confirmTier3Countries').textContent = 
+                tagData.tier3Countries.length > 0 ? tagData.tier3Countries.join(', ') : '';
+            document.getElementById('confirmRisks').textContent = 
+                tagData.risk.length > 0 ? tagData.risk.join(', ') : '';
+            document.getElementById('confirmMaxDepth').textContent = 
+                document.getElementById('maxDepth').value;
+
+            // Populate dates
+            const minDate = document.getElementById('minDate').value;
+            const maxDate = document.getElementById('maxDate').value;
+            document.getElementById('confirmDates').textContent = 
+                `${minDate || 'Not set'} to ${maxDate || 'Not set'}`;
+        }
+
+        function proceedWithAnalysis() {
+            closeConfirmationModal();
+            executeAnalysis();
+        }
+
+        // Log modal functions
+        function openLogModal() {
+            document.getElementById('logModal').style.display = 'flex';
+            refreshLogs();
+        }
+
+        function closeLogModal() {
+            document.getElementById('logModal').style.display = 'none';
+        }
+
+        async function refreshLogs() {
+            try {
+                const response = await fetch('/api/logs');
+                const data = await response.json();
+                displayLogs(data.logs);
+            } catch (error) {
+                document.getElementById('logContent').textContent = 'Error loading logs: ' + error.message;
+            }
+        }
+
+        async function clearLogs() {
+            try {
+                await fetch('/api/logs', { method: 'DELETE' });
+                refreshLogs();
+                showAlert('Logs cleared successfully', 'success');
+            } catch (error) {
+                showAlert('Error clearing logs: ' + error.message, 'error');
+            }
+        }
+
+        function displayLogs(logs) {
+            const logContent = document.getElementById('logContent');
+            
+            if (logs.length === 0) {
+                logContent.textContent = 'No logs available';
+                return;
+            }
+
+            let html = '';
+            logs.forEach(log => {
+                const timestamp = new Date(log.timestamp).toLocaleString();
+                const statusClass = log.error ? 'log-status-error' : 'log-status-success';
+                
+                html += `<div class="log-entry">`;
+                html += `<div class="log-timestamp">[${timestamp}]</div>`;
+                html += `<div class="log-method">${log.method} ${log.url}</div>`;
+                
+                if (log.status_code) {
+                    html += `<div class="${statusClass}">Status: ${log.status_code}</div>`;
+                }
+                
+                if (log.request_data) {
+                    html += `<div><strong>Request:</strong></div>`;
+                    html += `<div>${JSON.stringify(log.request_data, null, 2)}</div>`;
+                }
+                
+                if (log.response_data && typeof log.response_data === 'object') {
+                    html += `<div><strong>Response:</strong></div>`;
+                    html += `<div>${JSON.stringify(log.response_data, null, 2)}</div>`;
+                } else if (log.response_data) {
+                    html += `<div><strong>Response:</strong></div>`;
+                    html += `<div>${log.response_data}</div>`;
+                }
+                
+                if (log.error) {
+                    html += `<div class="log-status-error"><strong>Error:</strong> ${log.error}</div>`;
+                }
+                
+                html += `</div>`;
+            });
+            
+            logContent.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

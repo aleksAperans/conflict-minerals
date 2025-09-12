@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conflict Minerals Supply Chain Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .section h2 {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+            margin-right: 5px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5a67d8;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #90caf9;
+        }
+        
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #81c784;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef5350;
+        }
+        
+        .results-container {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .results-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .note {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Conflict Minerals Supply Chain Analysis</h1>
+        <p class="subtitle">Analyze supplier supply chains using the Sayari API</p>
+        
+        <div class="note">
+            <strong>Note:</strong> This is a simplified version for Vercel deployment. 
+            Real-time progress tracking is not available. Analysis is limited to 5 suppliers at a time.
+        </div>
+        
+        <div id="alerts"></div>
+        
+        <div class="section">
+            <h2>API Credentials</h2>
+            <div class="form-group">
+                <label for="client-id">Client ID</label>
+                <input type="text" id="client-id" placeholder="Enter Sayari Client ID">
+            </div>
+            <div class="form-group">
+                <label for="client-secret">Client Secret</label>
+                <input type="password" id="client-secret" placeholder="Enter Sayari Client Secret">
+            </div>
+            <button onclick="testConnection()">Test Connection</button>
+        </div>
+        
+        <div class="section">
+            <h2>Suppliers to Analyze</h2>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="supplier-panasonic" value="Panasonic">
+                    <label for="supplier-panasonic">Panasonic</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="supplier-flex" value="Flex">
+                    <label for="supplier-flex">Flex</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="supplier-murata" value="Murata">
+                    <label for="supplier-murata">Murata</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="supplier-delta" value="Delta Electronics">
+                    <label for="supplier-delta">Delta Electronics</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="supplier-samsung" value="Samsung">
+                    <label for="supplier-samsung">Samsung</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="supplier-abb" value="ABB">
+                    <label for="supplier-abb">ABB</label>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 15px;">
+                <label for="custom-suppliers">Custom Suppliers (one per line)</label>
+                <textarea id="custom-suppliers" placeholder="Enter custom supplier names, one per line"></textarea>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Analysis Options</h2>
+            <div class="form-group">
+                <label for="max-depth">Analysis Depth (Tiers)</label>
+                <select id="max-depth">
+                    <option value="2">2 Tiers</option>
+                    <option value="3">3 Tiers</option>
+                    <option value="4" selected>4 Tiers</option>
+                </select>
+            </div>
+        </div>
+        
+        <button onclick="runAnalysis()" id="analyze-btn">
+            Start Analysis
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px;">Analyzing supply chains... This may take a few minutes.</p>
+        </div>
+        
+        <div class="results-container" id="results">
+            <h2>Analysis Results</h2>
+            <button onclick="exportResults()">Export to CSV</button>
+            <table class="results-table" id="results-table">
+                <thead>
+                    <tr>
+                        <th>Supplier</th>
+                        <th>Entity</th>
+                        <th>Tier 2</th>
+                        <th>Tier 3</th>
+                        <th>Tier 4</th>
+                        <th>Tier 5</th>
+                        <th>Components</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        let analysisResults = [];
+        
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertsDiv.innerHTML = '';
+            alertsDiv.appendChild(alert);
+            
+            if (type !== 'error') {
+                setTimeout(() => {
+                    alert.remove();
+                }, 5000);
+            }
+        }
+        
+        async function testConnection() {
+            const clientId = document.getElementById('client-id').value;
+            const clientSecret = document.getElementById('client-secret').value;
+            
+            if (!clientId || !clientSecret) {
+                showAlert('Please enter API credentials', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/test-connection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        client_id: clientId,
+                        client_secret: clientSecret
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Successfully connected to Sayari API', 'success');
+                } else {
+                    showAlert(data.error || 'Connection failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error testing connection: ' + error.message, 'error');
+            }
+        }
+        
+        function getSelectedSuppliers() {
+            const suppliers = [];
+            
+            // Get checked default suppliers
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            checkboxes.forEach(cb => suppliers.push(cb.value));
+            
+            // Get custom suppliers
+            const customText = document.getElementById('custom-suppliers').value;
+            if (customText) {
+                const customSuppliers = customText.split('\n').filter(s => s.trim());
+                suppliers.push(...customSuppliers);
+            }
+            
+            return suppliers;
+        }
+        
+        async function runAnalysis() {
+            const clientId = document.getElementById('client-id').value;
+            const clientSecret = document.getElementById('client-secret').value;
+            
+            if (!clientId || !clientSecret) {
+                showAlert('Please enter API credentials', 'error');
+                return;
+            }
+            
+            const suppliers = getSelectedSuppliers();
+            if (suppliers.length === 0) {
+                showAlert('Please select at least one supplier', 'error');
+                return;
+            }
+            
+            if (suppliers.length > 5) {
+                showAlert('Limited to 5 suppliers at a time on Vercel. Only the first 5 will be analyzed.', 'info');
+                suppliers.splice(5);
+            }
+            
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const loading = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+            
+            analyzeBtn.disabled = true;
+            loading.style.display = 'block';
+            resultsDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        credentials: {
+                            client_id: clientId,
+                            client_secret: clientSecret
+                        },
+                        suppliers: suppliers,
+                        filters: {
+                            max_depth: parseInt(document.getElementById('max-depth').value)
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    analysisResults = data.results;
+                    displayResults(data.results);
+                    showAlert(`Analysis complete. Found ${data.total} results.`, 'success');
+                } else {
+                    showAlert(data.error || 'Analysis failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error running analysis: ' + error.message, 'error');
+            } finally {
+                analyzeBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+        
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            const tbody = document.getElementById('results-body');
+            
+            tbody.innerHTML = '';
+            
+            results.forEach(result => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.supplier_name}</td>
+                    <td>${result.entity_label}</td>
+                    <td>${result.tier2_count || 0}</td>
+                    <td>${result.tier3_count || 0}</td>
+                    <td>${result.tier4_count || 0}</td>
+                    <td>${result.tier5_count || 0}</td>
+                    <td>${result.components_found || 'None'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            resultsDiv.style.display = 'block';
+        }
+        
+        async function exportResults() {
+            if (analysisResults.length === 0) {
+                showAlert('No results to export', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        results: analysisResults
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `sayari_analysis_${new Date().toISOString().slice(0,10)}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    showAlert('Export successful', 'success');
+                } else {
+                    const data = await response.json();
+                    showAlert(data.error || 'Export failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error exporting results: ' + error.message, 'error');
+            }
+        }
+        
+        // Load config on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                console.log('Configuration loaded:', config);
+            } catch (error) {
+                console.error('Error loading config:', error);
+            }
+        });
+    </script>
+</body>
+</html>
