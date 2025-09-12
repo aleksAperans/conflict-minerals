@@ -235,6 +235,7 @@ def test():
     """Simple test endpoint"""
     return jsonify({
         'message': 'Vercel deployment is working!',
+        'version': '1.0.1',
         'timestamp': datetime.now().isoformat()
     })
 
