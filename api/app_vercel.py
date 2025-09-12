@@ -25,7 +25,8 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from sayari_supply_chain import Config, SayariAPIClient, SupplyChainAnalyzer
 
 app = Flask(__name__, template_folder='templates')
-app.secret_key = os.getenv('FLASK_SECRET_KEY', os.urandom(24))
+# Use a static fallback for serverless environment
+app.secret_key = os.getenv('FLASK_SECRET_KEY', 'dev-secret-key-change-in-production')
 CORS(app)
 
 # Load configuration
@@ -229,6 +230,15 @@ def health():
         'timestamp': datetime.now().isoformat()
     })
 
+@app.route('/test')
+def test():
+    """Simple test endpoint"""
+    return jsonify({
+        'message': 'Vercel deployment is working!',
+        'timestamp': datetime.now().isoformat()
+    })
+
+# Don't run the development server in production
 if __name__ == '__main__':
     port = int(os.getenv('FLASK_PORT', 5001))
     app.run(debug=False, port=port)
